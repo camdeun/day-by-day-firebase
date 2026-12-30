@@ -527,8 +527,10 @@ dialog{border-radius:22px;box-shadow:0 24px 80px #17171726}dialog::backdrop{back
   main { padding-bottom: calc(115px + env(safe-area-inset-bottom)); }
   #toast { bottom: calc(115px + env(safe-area-inset-bottom)); }
 }
+/* Hearts wallpaper on every page */
+body,
 body.account-page {
-  background-image: url("./hearts.webp");
+  background-image: url("./hearts.webp") !important;
   background-size: 335px auto;
   background-repeat: repeat;
   background-position: center top;
@@ -536,6 +538,7 @@ body.account-page {
 }
 
 @media (max-width: 540px) {
+  body,
   body.account-page {
     background-size: 100% auto;
   }

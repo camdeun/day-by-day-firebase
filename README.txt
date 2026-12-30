@@ -1,7 +1,17 @@
-DAY BY DAY — Local planner
+Daily Planner — 2027 | Source code
+================================
+Open the extracted folder in VS Code.
+Start the Live Server extension on index.html, or run:
+    python -m http.server 8000
+in that folder and visit http://localhost:8000.
 
-Open this extracted folder in VS Code, then open index.html using Live Server. No npm install, server-side database, or build step is required. Use HTTPS or localhost for password verification.
+index.html: page structure
+style.css: pink theme, responsive layouts, and banner typography
+app.js: planner pages, calendar, reminders, forms, local data storage
+hearts.webp and fonts/: local visual/font assets and font licenses
 
-Set up your username and password once per website and browser profile. The password is checked using a salted PBKDF2 verifier. Change your username in Account settings on the Overview page. Password changes are available in Account settings; recovery is not available. The default theme is light tan, black and white; previously saved custom colors are retained. No credentials or planner data are synced across devices. Clearing site data removes the account and may erase existing planner data. This is a convenience lock, not secure authentication: local planner data is not encrypted and can be accessed or changed through browser tools. Avoid storing sensitive data. Existing planner data in the same website/browser is retained.
-
-To deploy to your existing GitHub Pages repository, copy the extracted folder contents (including login.html, login.js and account.js) into its existing root and push the changes. Keep your .git directory and any domain configuration.
+This is standalone HTML, CSS, and JavaScript. No npm install is required.
+The site stores user entries in localStorage for the current browser/origin.
+The source archive contains no personal planner records. For existing records,
+export a backup from the live site's Planner settings and import it on the new site.
+Reminders appear in the planner; they do not provide background push notifications.

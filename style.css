@@ -81,7 +81,8 @@
 .custom-theme .check:checked:after{color:var(--button-ink)}
 .custom-theme .day.selected:after{background:var(--button-ink)}
 .custom-theme .breadcrumb,.custom-theme .breadcrumb strong,.custom-theme .breadcrumb span,.custom-theme .current-date,.custom-theme footer,.custom-theme footer span{color:var(--page-muted)}
-.custom-theme .hero,.custom-theme .page-hero{background:linear-gradient(110deg,var(--banner),var(--banner-end))}
+.custom-theme .hero{--banner:var(--welcome-banner);--banner-end:var(--welcome-banner-end);--banner-ink:var(--welcome-banner-ink);--banner-muted:var(--welcome-banner-muted);background:linear-gradient(110deg,var(--welcome-banner),var(--welcome-banner-end))}
+.custom-theme .page-hero{background:linear-gradient(110deg,var(--banner),var(--banner-end))}
 .custom-theme .hero h1,.custom-theme .hero h1 span,.custom-theme .page-hero h1{color:var(--banner-ink)}
 .custom-theme .hero-date,.custom-theme .hero-text>p:not(.hero-date),.custom-theme .page-hero p{color:var(--banner-muted)}
 .custom-theme .hero-art .sun,.custom-theme .spark{color:var(--purple)}
@@ -525,4 +526,17 @@ dialog{border-radius:22px;box-shadow:0 24px 80px #17171726}dialog::backdrop{back
   html body .sidebar nav a { flex: 0 0 84px !important; min-width: 84px !important; font-size: 11px !important; }
   main { padding-bottom: calc(115px + env(safe-area-inset-bottom)); }
   #toast { bottom: calc(115px + env(safe-area-inset-bottom)); }
+}
+body.account-page {
+  background-image: url("./hearts.webp");
+  background-size: 335px auto;
+  background-repeat: repeat;
+  background-position: center top;
+  min-height: 100vh;
+}
+
+@media (max-width: 540px) {
+  body.account-page {
+    background-size: 100% auto;
+  }
 }

@@ -6,8 +6,10 @@
 <meta name="theme-color" content="#e50077">
 <title>Daily Planner · 2027</title>
 <meta name="description" content="Your personal 2027 planner.">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 <link rel="stylesheet" href="account.css?v=3">
+<link rel="stylesheet" href="calendar-travel.css?v=1">
+<link rel="stylesheet" href="celebrations.css?v=1">
 </head>
 <body>
 <header class="site-header account-gate" id="authHeader"><div class="header-band"><strong>Day by Day · 2027</strong></div></header>
@@ -36,6 +38,16 @@
 <div id="plannerShell" hidden>
   <header class="site-header"><div class="header-band"><strong id="profileName">My 2027</strong><div class="account-header-tools"><span id="cloudStatus" class="cloud-status" role="status" aria-live="polite">Connecting…</span><button id="settings" class="header-settings" aria-label="Account settings" title="Account settings"><span data-icon="settings"></span></button></div></div><nav id="nav" aria-label="Planner sections"></nav></header>
   <main><div id="content"></div><footer><button class="footer-settings" id="mobileSettings">Account settings &amp; backup</button></footer></main>
+  <div id="homeCelebration" class="home-celebration" hidden aria-hidden="true">
+    <div class="celebration-card">
+      <span class="celebration-heart celebration-heart-left" aria-hidden="true">♥</span>
+      <span class="celebration-heart celebration-heart-right" aria-hidden="true">♥</span>
+      <div id="celebrationIcon" class="celebration-icon"></div>
+      <h2 id="celebrationTitle"></h2>
+      <p id="celebrationDetail"></p>
+    </div>
+  </div>
+  <div class="celebration-announcement" id="celebrationAnnouncement" role="status" aria-live="polite" aria-atomic="true"></div>
 </div>
 <dialog id="dialog"><form id="modalForm"><div class="modal-header"><h2 id="modalTitle"></h2><button type="button" class="icon-btn" id="closeModal" aria-label="Close">×</button></div><div id="fields"></div><div class="modal-actions"><button type="button" id="cancelModal" class="secondary">Cancel</button><button class="primary" type="submit" id="saveModal">Save</button></div></form></dialog>
 <dialog id="accountDialog" class="account-dialog" aria-labelledby="accountHeading">
@@ -68,7 +80,7 @@
   <button class="primary sign-out" type="button" id="signOutButton">Sign out</button>
 </dialog>
 <div id="toast" role="status"></div><input type="file" id="importFile" accept="application/json" hidden>
-<script src="app.js?v=3"></script>
+<script src="app.js?v=7"></script>
 <script type="module" src="cloud.js?v=3"></script>
 </body>
 </html>

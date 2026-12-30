@@ -1,0 +1,55 @@
+/* Calendar labels — loaded after the existing planner styles. */
+:root {
+  --calendar-period: #e20073;
+  --calendar-work: #96516e;
+  --calendar-workout: #287b4f;
+  --calendar-travel: #3567b0;
+}
+.calendar-legend {
+  flex-wrap: wrap;
+  gap: 10px 18px;
+}
+.calendar-legend span { white-space: nowrap; }
+.period-mark, .work-mark, .workout-mark, .travel-mark {
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+}
+.period-mark { background: var(--calendar-period); }
+.work-mark { background: var(--calendar-work); }
+.workout-mark { background: var(--calendar-workout); }
+.travel-mark { background: var(--calendar-travel); }
+
+.pink-calendar .cal-day.single-tag.tag-period { background: #f6b4d2; }
+.pink-calendar .cal-day.single-tag.tag-work { background: #e1c5d5; }
+.pink-calendar .cal-day.single-tag.tag-workout { background: #d8eddf; }
+.pink-calendar .cal-day.single-tag.tag-travel { background: #dce8fc; }
+.pink-calendar .cal-day.multi-tag { background: #fff3f8; }
+.day-marks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-width: calc(100% - 23px);
+}
+.day-marks i { width: 10px; height: 10px; }
+
+.calendar-mark-actions .mark-button:has(.period-mark)[aria-pressed="true"] {
+  background: #fce2ee; border-color: var(--calendar-period);
+}
+.calendar-mark-actions .mark-button:has(.work-mark)[aria-pressed="true"] {
+  background: #f1e2eb; border-color: var(--calendar-work);
+}
+.calendar-mark-actions .mark-button:has(.workout-mark)[aria-pressed="true"] {
+  background: #e0f1e6; border-color: var(--calendar-workout);
+}
+.calendar-mark-actions .mark-button:has(.travel-mark)[aria-pressed="true"] {
+  background: #e4edfc; border-color: var(--calendar-travel);
+}
+@media (max-width: 620px) {
+  .calendar-legend { justify-content: flex-start; gap: 8px 12px; }
+  .calendar-legend i, .mark-button i { width: 11px; height: 11px; }
+  .day-marks { left: 3px; bottom: 3px; gap: 2px; max-width: calc(100% - 13px); }
+  .day-marks i { width: 6px; height: 6px; }
+  .cal-day.has:after { right: 4px; bottom: 4px; width: 4px; height: 4px; }
+}

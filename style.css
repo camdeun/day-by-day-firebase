@@ -507,3 +507,17 @@ dialog{border-radius:22px;box-shadow:0 24px 80px #17171726}dialog::backdrop{back
   main { margin-left: 0; padding-bottom: calc(145px + env(safe-area-inset-bottom)); }
   #toast { bottom: calc(145px + env(safe-area-inset-bottom)); right: 12px; max-width: calc(100% - 24px); }
 }
+
+/* Compact mobile dock: remove the profile avatar and reclaim its space. */
+@media screen and (max-width: 600px) {
+  .sidebar .avatar, .sidebar .profile, .sidebar .side-note {
+    display: none !important;
+  }
+  .sidebar { gap: 0 !important; padding: 4px 8px calc(4px + env(safe-area-inset-bottom)) !important; }
+  .sidebar nav { order: 2; flex: 0 0 auto; gap: 6px; }
+  .sidebar nav a { flex: 0 0 84px; min-width: 84px; font-size: 11px; }
+  .sidebar .side-bottom { order: 1; flex: 0 0 auto; margin: 0 !important; padding: 0 !important; }
+  .sidebar .account-settings-button, .sidebar #accountSettingsOpen { margin: 0 0 4px !important; padding: 6px !important; font-size: 11px !important; }
+  main { padding-bottom: calc(115px + env(safe-area-inset-bottom)); }
+  #toast { bottom: calc(115px + env(safe-area-inset-bottom)); }
+}

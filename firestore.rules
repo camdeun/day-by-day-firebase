@@ -1,26 +1,50 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Each account has one private planner. All unmatched paths are denied.
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+    function verified(uid) {
+      return isOwner(uid) && request.auth.token.email_verified == true;
+    }
+    function recentOwner(uid) {
+      return isOwner(uid) && request.auth.token.auth_time is int
+        && request.time.toMillis() / 1000 - request.auth.token.auth_time < 300;
+    }
+    function notDeleted(uid) {
+      return !exists(/databases/$(database)/documents/accountDeletions/$(uid));
+    }
+    // A minimal immutable deletion marker blocks old sessions from recreating the planner.
+    match /accountDeletions/{uid} {
+      allow get: if isOwner(uid);
+      allow list: if false;
+      allow create: if recentOwner(uid)
+        && request.resource.data.keys().hasOnly(['deletedAt'])
+        && request.resource.data.keys().hasAll(['deletedAt'])
+        && request.resource.data.deletedAt == request.time
+        && !existsAfter(/databases/$(database)/documents/plannerAccounts/$(uid));
+      allow update, delete: if false;
+    }
+    // Server-managed records are not exposed to clients.
+    match /plannerPushDevices/{deviceId} { allow read, write: if false; }
+    match /plannerPushLimits/{uid} { allow read, write: if false; }
     match /plannerAccounts/{uid} {
-      function isOwner() {
-        return request.auth != null && request.auth.uid == uid;
-      }
       function validPlanner() {
-        return request.resource.data.keys().hasOnly(['data', 'revision', 'updatedAt'])
-          && request.resource.data.keys().hasAll(['data', 'revision', 'updatedAt'])
+        return request.resource.data.keys().hasOnly(['data','revision','updatedAt'])
+          && request.resource.data.keys().hasAll(['data','revision','updatedAt'])
           && request.resource.data.data is map
           && request.resource.data.data.version == 1
           && request.resource.data.revision is int
           && request.resource.data.revision >= 0
           && request.resource.data.updatedAt == request.time;
       }
-      allow get: if isOwner();
+      allow get: if verified(uid) && notDeleted(uid);
       allow list: if false;
-      allow create: if isOwner() && validPlanner() && request.resource.data.revision == 0;
-      allow update: if isOwner() && validPlanner()
+      allow create: if verified(uid) && notDeleted(uid) && validPlanner() && request.resource.data.revision == 0;
+      allow update: if verified(uid) && notDeleted(uid) && validPlanner()
         && request.resource.data.revision == resource.data.revision + 1;
-      allow delete: if false;
+      allow delete: if recentOwner(uid)
+        && existsAfter(/databases/$(database)/documents/accountDeletions/$(uid));
     }
   }
 }

@@ -1,12 +1,15 @@
 import { firebaseConfig } from './firebase-config.js?v=3';
 import { clone, diff, mergeChanges } from './sync-core.js?v=3';
+import { createNotifications } from './notifications.js?v=1';
+import { APP_CHECK_SITE_KEY } from './app-check-config.js?v=1';
 
 const $ = id => document.getElementById(id);
 const bridge = window.plannerBridge;
 const sdkBase='https://www.gstatic.com/firebasejs/13.5.1/';
 let auth, db, authSDK, dbSDK, session=null, generation=0, signupName='', mode='signin';
 let authBusy=false, accountBusy=false, authReady=false;
-let authWatcher, authUser=null;
+let authWatcher, authUser=null, notificationController=null;
+let deletingAccount=false, lastVerificationSent=0, verificationBusy=false;
 const syncLabels={
   loading:'Connecting…', ready:'Cloud connected', saving:'Syncing…',
   pending:'Not synced — retry', offline:'Offline — unsaved', error:'Sync failed'
@@ -27,6 +30,31 @@ function feedback(text='',error=false){
 }
 function showAuthForm(visible){$('authForm').hidden=!visible}
 function showRetry(visible){$('authRetry').hidden=!visible}
+function showVerify(visible){$('verifyGate').hidden=!visible}
+function showDeleted(visible){$('deletedGate').hidden=!visible}
+function verificationGate(user,messageText='Check your inbox for a verification email. If needed, request a new link.'){
+  showGate(true);showAuthForm(false);showRetry(false);showDeleted(false);showVerify(true);
+  $('authTitle').textContent='Verify your email';
+  $('authSubtitle').textContent='Confirm '+(user.email||'your email')+' to open your private planner.';
+  message(messageText);
+}
+function deletionGate(){
+  showGate(true);showAuthForm(false);showRetry(false);showVerify(false);showDeleted(true);
+  $('authTitle').textContent='Finish account deletion';
+  $('authSubtitle').textContent='Your planner was removed. Confirm your password to finish deleting the sign-in account.';
+  message('This account cannot recreate deleted data.');
+}
+async function sendVerification(user){
+  if(!user||auth.currentUser?.uid!==user.uid||verificationBusy)return;
+  if(Date.now()-lastVerificationSent<60000){message('Please wait one minute before requesting another verification email.');return}
+  verificationBusy=true;$('resendVerification').disabled=true;
+  try{
+    await authSDK.sendEmailVerification(user);
+    lastVerificationSent=Date.now();
+    if(auth.currentUser?.uid===user.uid)message('Verification email sent. Check your inbox and spam folder.');
+  }catch(e){message(authError(e),true)}
+  finally{verificationBusy=false;$('resendVerification').disabled=false}
+}
 function status(s,kind,detail=''){
   if(session!==s)return;
   s.status=kind;
@@ -78,10 +106,10 @@ function validateDoc(raw){
   if(!raw||!Number.isInteger(raw.revision)||raw.revision<0)throw Error('Invalid cloud planner.');
   return {revision:raw.revision,data:bridge.normalize(raw.data)};
 }
-function isCurrent(s){return !!s&&session===s&&auth?.currentUser?.uid===s.uid}
+function isCurrent(s){return !deletingAccount&&!!s&&session===s&&auth?.currentUser?.uid===s.uid}
 function safeToRender(){
   const a=document.activeElement;
-  return !$('dialog').open&&!$('accountDialog').open&&!(a&&a.closest('#plannerShell')&&a.matches('input,select,textarea,[contenteditable="true"]'));
+  return !$('dialog').open&&!$('accountDialog').open&&!$('deleteAccountDialog').open&&!(a&&a.closest('#plannerShell')&&a.matches('input,select,textarea,[contenteditable="true"]'));
 }
 function renderLatest(s,force=false){
   if(!isCurrent(s)||!s.latest||(!force&&!safeToRender()))return;
@@ -151,6 +179,7 @@ async function flush(s){
   return ok;
 }
 function stopSession(){
+  notificationController?.detach();
   if(session){clearTimeout(session.timer);session.unsubscribe?.();session=null}
   bridge.disconnect();
   if($('accountDialog').open)$('accountDialog').close();
@@ -164,8 +193,29 @@ async function loadAccount(user){
   stopSession();
   authUser=user;
   if(!user&&previousUser){$('authEmail').value='';$('signupName').value=''}
-  showGate(true);showRetry(false);showAuthForm(false);
-  if(!user){setMode('signin');showAuthForm(authReady);return}
+  showGate(true);showRetry(false);showAuthForm(false);showVerify(false);showDeleted(false);
+  if(!user){
+    lastVerificationSent=0;
+    setMode('signin');showAuthForm(authReady);return
+  }
+  // Reload verification status and refresh the token before touching planner data.
+  // Check the deletion marker first so even an unverified account can finish deletion.
+  try{
+    await authSDK.reload(user);
+    await authSDK.getIdToken(user,true);
+    if(turn!==generation||auth.currentUser?.uid!==user.uid)return;
+    const marker=await dbSDK.getDocFromServer(dbSDK.doc(db,'accountDeletions',user.uid));
+    if(turn!==generation||auth.currentUser?.uid!==user.uid)return;
+    if(marker.exists()){deletionGate();return}
+  }catch(e){
+    if(turn!==generation||auth.currentUser?.uid!==user.uid)return;
+    // Roll out the updated Firestore rules alongside this version. Old rules
+    // do not permit reading the new deletion-marker collection.
+    if(e?.code!=='permission-denied'){
+      $('authTitle').textContent='Could not open planner';message(authError(e),true);showRetry(true);return
+    }
+  }
+  if(!user.emailVerified){verificationGate(user);return}
   $('authTitle').textContent='Opening your planner';
   $('authSubtitle').textContent='Loading your private cloud data.';
   message('Connecting securely…');
@@ -188,6 +238,7 @@ async function loadAccount(user){
     bridge.replace(initial.data);
     s.lastView=bridge.snapshot();
     showGate(false);message();status(s,'ready');
+    notificationController?.attach(user.uid);
     s.unsubscribe=dbSDK.onSnapshot(ref,{includeMetadataChanges:true},snap=>{
       if(!isCurrent(s)||snap.metadata.fromCache||snap.metadata.hasPendingWrites)return;
       if(!snap.exists()){status(s,'error','Cloud planner is missing; contact the project owner.');return}
@@ -217,7 +268,12 @@ $('authForm').onsubmit=async e=>{
   message(creating?'Creating your account…':'Signing in…');
   await setAuthBusy(true);
   try{
-    if(creating){signupName=name;await authSDK.createUserWithEmailAndPassword(auth,email,password)}
+    if(creating){
+      signupName=name;
+      const credential=await authSDK.createUserWithEmailAndPassword(auth,email,password);
+      try{await authSDK.updateProfile(credential.user,{displayName:name})}catch{/* the chosen name remains in this session */}
+      await sendVerification(credential.user);
+    }
     else{signupName='';await authSDK.signInWithEmailAndPassword(auth,email,password)}
     $('authPassword').value='';$('signupConfirm').value='';
   }catch(e){signupName='';message(authError(e),true)}
@@ -234,6 +290,21 @@ $('resetPassword').onclick=async()=>{
   }catch(e){message(e?.code==='auth/user-not-found'?'If an account uses that email, check your inbox for password-reset instructions.':authError(e),e?.code!=='auth/user-not-found')}
   finally{await setAuthBusy(false)}
 };
+$('verifiedContinue').onclick=async()=>{
+  const user=auth?.currentUser;if(!user||verificationBusy)return;
+  verificationBusy=true;$('verifiedContinue').disabled=true;
+  try{
+    await authSDK.reload(user);await authSDK.getIdToken(user,true);
+    if(auth.currentUser?.uid!==user.uid)return;
+    if(user.emailVerified)await loadAccount(user);
+    else message('Your email is not verified yet. Open the link in the email, then try again.');
+  }catch(e){message(authError(e),true)}
+  finally{verificationBusy=false;$('verifiedContinue').disabled=false}
+};
+$('resendVerification').onclick=()=>void sendVerification(auth?.currentUser);
+$('verifySignOut').onclick=$('deletedSignOut').onclick=async()=>{
+  try{await authSDK.signOut(auth)}catch(e){message(authError(e),true)}
+};
 $('retryLoad').onclick=()=>{if(auth?.currentUser)void loadAccount(auth.currentUser)};
 $('gateSignOut').onclick=async()=>{try{await authSDK.signOut(auth)}catch(e){message(authError(e),true)}};
 window.openPlannerAccount=()=>{
@@ -244,6 +315,7 @@ window.openPlannerAccount=()=>{
   for(const id of ['currentPassword','newPassword','confirmPassword'])$(id).type='password';
   $('legacyImport').hidden=!bridge.legacy();
   feedback();
+  notificationController?.show();
   $('accountDialog').showModal();
 };
 $('accountClose').onclick=()=>$('accountDialog').close();
@@ -280,6 +352,70 @@ $('passwordForm').onsubmit=async e=>{
   }catch(e){feedback(e?.code==='auth/invalid-credential'?'The current password is incorrect.':authError(e),true)}
   finally{accountBusy=false;$('changePassword').disabled=false}
 };
+function deletionFeedback(text='',error=false){
+  $('deleteAccountFeedback').textContent=text;
+  $('deleteAccountFeedback').classList.toggle('error',error);
+}
+function openDeletionDialog(){
+  if(!auth?.currentUser||deletingAccount||accountBusy)return;
+  $('deleteAccountForm').reset();deletionFeedback();
+  if($('accountDialog').open)$('accountDialog').close();
+  $('deleteAccountDialog').showModal();
+}
+$('deleteAccountButton').onclick=$('deleteUnverifiedAccount').onclick=$('retryAccountDeletion').onclick=openDeletionDialog;
+$('cancelDeleteAccount').onclick=()=>{if(!deletingAccount)$('deleteAccountDialog').close()};
+$('deleteAccountDialog').addEventListener('cancel',event=>{if(deletingAccount)event.preventDefault()});
+$('deleteAccountDialog').addEventListener('close',()=>{$('deletePassword').value='';$('deleteConfirmation').value=''});
+$('deleteAccountForm').onsubmit=async e=>{
+  e.preventDefault();
+  const user=auth?.currentUser;
+  if(!user||deletingAccount||accountBusy)return;
+  if($('deleteConfirmation').value.trim()!=='DELETE'){deletionFeedback('Type DELETE to confirm permanent deletion.',true);return}
+  if(!navigator.onLine){deletionFeedback('Reconnect to the internet before deleting your account.',true);return}
+  const originalSession=session;
+  deletingAccount=true;
+  $('confirmDeleteAccount').disabled=true;$('cancelDeleteAccount').disabled=true;
+  deletionFeedback('Reconfirming your identity…');
+  let markerWritten=false,paused=false;
+  try{
+    await authSDK.reauthenticateWithCredential(user,authSDK.EmailAuthProvider.credential(user.email,$('deletePassword').value));
+    await authSDK.getIdToken(user,true);
+    if(auth.currentUser?.uid!==user.uid)throw Error('Account changed.');
+    // Revoke this device when possible. A server-side deletion trigger removes
+    // other device registrations; no reminders are generated without a planner.
+    try{await notificationController?.beforeSignOut(user.uid)}catch{/* account deletion must work even on Spark */}
+    paused=true;
+    ++generation;
+    stopSession();
+    showGate(true);showAuthForm(false);showVerify(false);showRetry(false);showDeleted(false);
+    $('authTitle').textContent='Deleting account';$('authSubtitle').textContent='Removing your private planner and sign-in.';
+    const marker=dbSDK.doc(db,'accountDeletions',user.uid),planner=dbSDK.doc(db,'plannerAccounts',user.uid);
+    await dbSDK.runTransaction(db,async tx=>{
+      const existing=await tx.get(marker);
+      if(!existing.exists())tx.set(marker,{deletedAt:dbSDK.serverTimestamp()});
+      tx.delete(planner);
+    });
+    markerWritten=true;
+    await authSDK.deleteUser(user);
+    $('deleteAccountDialog').close();
+    message('Your account and cloud planner were deleted.');
+  }catch(err){
+    if(markerWritten){
+      deletionGate();deletionFeedback('Planner data has been deleted. Authentication removal did not complete. Re-enter your password and try again.',true);
+    }else{
+      if(!paused&&originalSession===session&&session?.pending.length)scheduleFlush(session,0);
+      if(paused&&auth.currentUser?.uid===user.uid){
+        // The transaction may have succeeded even if its response was lost.
+        try{const marker=await dbSDK.getDocFromServer(dbSDK.doc(db,'accountDeletions',user.uid));if(marker.exists()){markerWritten=true;deletionGate()}}catch{}
+        if(!markerWritten){deletingAccount=false;await loadAccount(user)}
+      }
+      deletionFeedback(err?.code==='permission-denied'?'Account deletion is not configured. Publish the updated Firestore security rules, then try again.':authError(err),true);
+    }
+  }finally{
+    deletingAccount=false;$('confirmDeleteAccount').disabled=false;$('cancelDeleteAccount').disabled=false;$('deletePassword').value='';
+    if(session?.pending.length)scheduleFlush(session,0);
+  }
+};
 $('backupExport').onclick=()=>bridge.exportBackup();
 $('backupImport').onclick=()=>bridge.importBackup();
 $('legacyImport').onclick=()=>{
@@ -299,8 +435,9 @@ $('signOutButton').onclick=async()=>{
     clearTimeout(s.timer);
     if(s.pending.length||s.busy)await flush(s);
     if(s.pending.length){feedback('Some changes have not synced. Retry or export a backup before signing out.',true);return}
+    await notificationController?.beforeSignOut(s.uid);
     await authSDK.signOut(auth);
-  }catch(e){feedback(authError(e),true)}
+  }catch(e){feedback(e?.message?.startsWith('Could not disable')?e.message:authError(e),true)}
   finally{$('signOutButton').disabled=false}
 };
 document.addEventListener('focusout',()=>setTimeout(()=>{if(session)renderLatest(session)},0));
@@ -329,8 +466,13 @@ async function start(){
     ]);
     authSDK=authentication;dbSDK=firestore;
     const app=appModule.initializeApp(firebaseConfig);
+    if(APP_CHECK_SITE_KEY&&!APP_CHECK_SITE_KEY.includes('PASTE_')){
+      const check=await import(sdkBase+'firebase-app-check.js');
+      check.initializeAppCheck(app,{provider:new check.ReCaptchaEnterpriseProvider(APP_CHECK_SITE_KEY),isTokenAutoRefreshEnabled:true});
+    }
     auth=authSDK.getAuth(app);
     db=dbSDK.getFirestore(app);
+    notificationController=createNotifications({app,auth,sdkBase});
     try{await authSDK.setPersistence(auth,authSDK.browserLocalPersistence)}
     catch{try{await authSDK.setPersistence(auth,authSDK.browserSessionPersistence)}catch{await authSDK.setPersistence(auth,authSDK.inMemoryPersistence)}}
     authReady=true;

@@ -1,0 +1,13 @@
+.notification-preferences { display: grid; gap: 11px; margin: 15px 0; }
+.notification-preferences label {
+  display: flex; align-items: flex-start; gap: 9px;
+  font-size: 14px; color: #503746; line-height: 1.5;
+}
+.notification-preferences input[type="checkbox"] {
+  flex: 0 0 19px; width: 19px; height: 19px;
+  margin: 2px 0 0; accent-color: #e50077;
+}
+.notification-help { color: #6d5260; font-size: 13px; line-height: 1.5; margin: 8px 0; }
+#notificationSettings .account-actions { flex-wrap: wrap; }
+#notificationSettings button:disabled { opacity: .55; cursor: not-allowed; }
+#notificationStatus { min-height: 20px; margin: 8px 0 0; }

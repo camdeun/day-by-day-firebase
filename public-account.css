@@ -1,0 +1,14 @@
+.verification-actions{display:grid;gap:10px;margin-top:18px}
+.verification-actions button{width:100%}
+.auth-privacy{display:block;text-align:center;font-size:13px;margin-top:18px;color:#6f475b}
+.privacy-link{color:#a32160;text-decoration:underline;font-size:14px}
+.email-verified{color:#297343;font-weight:600;font-size:13px;margin-top:4px}
+.danger-section{border-top:1px solid #e5bccd;margin-top:20px;padding-top:14px}
+.danger-section h3{color:#a2224b}
+.danger-button{padding:12px 16px;border:1px solid #a2224b;background:#fff;color:#a2224b;font-weight:600}
+.danger-button:hover{background:#ffe6ec}
+.danger-button:disabled{opacity:.55;cursor:not-allowed}
+#deleteAccountDialog{width:min(480px,calc(100vw - 32px));padding:20px;max-height:calc(100dvh - 32px)}
+#deleteAccountDialog p{font-size:14px;color:#59424c;line-height:1.5}
+#deleteAccountDialog .field{margin-top:15px}
+#deleteAccountDialog .modal-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}

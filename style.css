@@ -508,16 +508,21 @@ dialog{border-radius:22px;box-shadow:0 24px 80px #17171726}dialog::backdrop{back
   #toast { bottom: calc(145px + env(safe-area-inset-bottom)); right: 12px; max-width: calc(100% - 24px); }
 }
 
-/* Compact mobile dock: remove the profile avatar and reclaim its space. */
-@media screen and (max-width: 600px) {
-  .sidebar .avatar, .sidebar .profile, .sidebar .side-note {
+/* Compact mobile dock: hide profile, retain account settings and tabs. */
+@media screen and (max-width: 875px) {
+  html body .sidebar .profile,
+  html body .sidebar .avatar,
+  html body [data-account-initial] {
     display: none !important;
   }
-  .sidebar { gap: 0 !important; padding: 4px 8px calc(4px + env(safe-area-inset-bottom)) !important; }
-  .sidebar nav { order: 2; flex: 0 0 auto; gap: 6px; }
-  .sidebar nav a { flex: 0 0 84px; min-width: 84px; font-size: 11px; }
-  .sidebar .side-bottom { order: 1; flex: 0 0 auto; margin: 0 !important; padding: 0 !important; }
-  .sidebar .account-settings-button, .sidebar #accountSettingsOpen { margin: 0 0 4px !important; padding: 6px !important; font-size: 11px !important; }
+}
+@media screen and (max-width: 600px) {
+  html body .sidebar { gap: 0 !important; padding: 4px 8px calc(4px + env(safe-area-inset-bottom)) !important; height: auto !important; min-height: 0 !important; bottom: 0 !important; }
+  html body .sidebar .side-bottom { display: block !important; order: 1; flex: 0 0 auto; margin: 0 !important; padding: 0 !important; }
+  html body .sidebar .side-note { display: none !important; }
+  html body .sidebar #accountSettingsOpen { display: block !important; width: 100%; margin: 0 0 4px !important; padding: 6px !important; font-size: 11px !important; }
+  html body .sidebar nav { order: 2; flex: 0 0 auto; gap: 6px !important; }
+  html body .sidebar nav a { flex: 0 0 84px !important; min-width: 84px !important; font-size: 11px !important; }
   main { padding-bottom: calc(115px + env(safe-area-inset-bottom)); }
   #toast { bottom: calc(115px + env(safe-area-inset-bottom)); }
 }

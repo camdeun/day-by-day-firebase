@@ -1,8 +1,74 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#e50077"><title>Daily Planner · 2027</title><meta name="description" content="Your personal 2027 planner."><link rel="stylesheet" href="style.css"></head>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#e50077">
+<title>Daily Planner · 2027</title>
+<meta name="description" content="Your personal 2027 planner.">
+<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="account.css?v=3">
+</head>
 <body>
-<header class="site-header"><div class="header-band"><strong id="profileName">Alisia’s 2027</strong><button id="settings" class="header-settings" aria-label="Planner settings" title="Planner settings"><span data-icon="settings"></span></button></div><nav id="nav" aria-label="Planner sections"></nav></header>
-<main><div id="content"></div><footer><button class="footer-settings" id="mobileSettings">Account settings & backup</button></footer></main>
-<dialog id="dialog"><form id="modalForm"><div class="modal-header"><h2 id="modalTitle"></h2><button type="button" class="icon-btn" id="closeModal" aria-label="Close">×</button></div><div id="fields"></div><div class="modal-actions"><button type="button" id="cancelModal" class="secondary">Cancel</button><button class="primary" type="submit" id="saveModal">Save</button></div></form></dialog><div id="toast" role="status"></div><input id="importFile" type="file" accept="application/json" hidden><script src="app.js"></script>
-</body></html>
+<header class="site-header account-gate" id="authHeader"><div class="header-band"><strong>Day by Day · 2027</strong></div></header>
+<main class="auth-main" id="authMain">
+  <section class="auth-card" aria-labelledby="authTitle">
+    <div class="auth-brand">Day by Day</div>
+    <h1 id="authTitle">Welcome back</h1>
+    <p id="authSubtitle">Sign in to access your planner on every device.</p>
+    <div class="auth-message" id="authMessage" role="status" aria-live="polite">Connecting securely…</div>
+    <form id="authForm" hidden>
+      <label class="field" id="signupNameField" hidden>Username (welcome name)<input id="signupName" name="username" maxlength="60" autocomplete="nickname" placeholder="Alisia"></label>
+      <label class="field">Email address<input id="authEmail" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com"></label>
+      <label class="field">Password<input id="authPassword" name="password" type="password" autocomplete="current-password" required></label>
+      <label class="field" id="signupConfirmField" hidden>Confirm password<input id="signupConfirm" type="password" autocomplete="new-password"></label>
+      <label class="reveal-password"><input type="checkbox" id="showAuthPassword"> Show password</label>
+      <button class="primary auth-submit" id="authSubmit" type="submit">Sign in</button>
+      <button class="text-btn auth-link" id="resetPassword" type="button">Forgot password?</button>
+      <button class="text-btn auth-link" id="authToggle" type="button">Create an account</button>
+    </form>
+    <div class="auth-retry" id="authRetry" hidden>
+      <button class="primary" id="retryLoad" type="button">Try again</button>
+      <button class="secondary" id="gateSignOut" type="button">Sign out</button>
+    </div>
+  </section>
+</main>
+<div id="plannerShell" hidden>
+  <header class="site-header"><div class="header-band"><strong id="profileName">My 2027</strong><div class="account-header-tools"><span id="cloudStatus" class="cloud-status" role="status" aria-live="polite">Connecting…</span><button id="settings" class="header-settings" aria-label="Account settings" title="Account settings"><span data-icon="settings"></span></button></div></div><nav id="nav" aria-label="Planner sections"></nav></header>
+  <main><div id="content"></div><footer><button class="footer-settings" id="mobileSettings">Account settings &amp; backup</button></footer></main>
+</div>
+<dialog id="dialog"><form id="modalForm"><div class="modal-header"><h2 id="modalTitle"></h2><button type="button" class="icon-btn" id="closeModal" aria-label="Close">×</button></div><div id="fields"></div><div class="modal-actions"><button type="button" id="cancelModal" class="secondary">Cancel</button><button class="primary" type="submit" id="saveModal">Save</button></div></form></dialog>
+<dialog id="accountDialog" class="account-dialog" aria-labelledby="accountHeading">
+  <div class="modal-header"><h2 id="accountHeading">Account settings</h2><button type="button" class="icon-btn" id="accountClose" aria-label="Close account settings">×</button></div>
+  <p class="account-email" id="accountEmail"></p>
+  <form id="usernameForm" class="account-section">
+    <h3>Username</h3>
+    <label class="field">Welcome banner name<input maxlength="60" name="username" id="accountUsername" autocomplete="nickname" required></label>
+    <button class="primary" type="submit" id="saveUsername">Save username</button>
+  </form>
+  <form id="passwordForm" class="account-section">
+    <h3>Change password</h3>
+    <label class="field">Current password<input id="currentPassword" type="password" autocomplete="current-password" required></label>
+    <label class="field">New password<input id="newPassword" type="password" autocomplete="new-password" minlength="8" required></label>
+    <label class="field">Confirm new password<input id="confirmPassword" type="password" autocomplete="new-password" minlength="8" required></label>
+    <label class="reveal-password"><input type="checkbox" id="showAccountPasswords"> Show passwords</label>
+    <button class="primary" id="changePassword" type="submit">Change password</button>
+  </form>
+  <section class="account-section">
+    <h3>Planner data</h3>
+    <p id="accountSyncStatus" role="status"></p>
+    <div class="account-actions">
+      <button class="secondary" id="retrySync" type="button">Sync now</button>
+      <button class="secondary" id="backupExport" type="button">Export backup</button>
+      <button class="secondary" id="backupImport" type="button">Import backup</button>
+      <button class="secondary" id="legacyImport" type="button" hidden>Import previous browser data</button>
+    </div>
+  </section>
+  <p class="account-feedback" role="status" id="accountFeedback" aria-live="polite"></p>
+  <button class="primary sign-out" type="button" id="signOutButton">Sign out</button>
+</dialog>
+<div id="toast" role="status"></div><input type="file" id="importFile" accept="application/json" hidden>
+<script src="app.js?v=3"></script>
+<script type="module" src="cloud.js?v=3"></script>
+</body>
+</html>

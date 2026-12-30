@@ -1,0 +1,26 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Each account has one private planner. All unmatched paths are denied.
+    match /plannerAccounts/{uid} {
+      function isOwner() {
+        return request.auth != null && request.auth.uid == uid;
+      }
+      function validPlanner() {
+        return request.resource.data.keys().hasOnly(['data', 'revision', 'updatedAt'])
+          && request.resource.data.keys().hasAll(['data', 'revision', 'updatedAt'])
+          && request.resource.data.data is map
+          && request.resource.data.data.version == 1
+          && request.resource.data.revision is int
+          && request.resource.data.revision >= 0
+          && request.resource.data.updatedAt == request.time;
+      }
+      allow get: if isOwner();
+      allow list: if false;
+      allow create: if isOwner() && validPlanner() && request.resource.data.revision == 0;
+      allow update: if isOwner() && validPlanner()
+        && request.resource.data.revision == resource.data.revision + 1;
+      allow delete: if false;
+    }
+  }
+}

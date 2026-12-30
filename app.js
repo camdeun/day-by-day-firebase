@@ -15,12 +15,28 @@ const pct=(n,total)=>total?Math.max(0,Math.min(100,Math.round(n/total*100))):0;
 const sum=(a,k='amount')=>a.reduce((t,x)=>t+(Number(x[k])||0),0);
 const storageKey='daily-planner-2027-v1';
 const defaults=()=>({version:1,name:'Alisia',welcomeFont:'great-vibes',goals:{water:8,steps:0,workouts:0,savings:0},days:{},weeks:{},tasks:[],events:[],transactions:[],bills:[],subscriptions:[],investments:[],budgets:[],groceries:[],pantry:[],meals:[],workouts:[],food:[],prayers:[],gratitude:[],journal:[],trips:[],bucket:[],tripItems:[]});
-let state=defaults(),storageOk=true;try{const s=JSON.parse(localStorage.getItem(storageKey));if(s&&s.version===1)state={...defaults(),...s,goals:{...defaults().goals,...s.goals}}}catch{storageOk=false}
+let state=defaults(),storageOk=true,cloudSave=null;
+const cloneData=s=>JSON.parse(JSON.stringify(s));
+function normalizePlanner(incoming){
+  const base=defaults();
+  if(!incoming||incoming.version!==1||!incoming.days||!incoming.goals||
+    Object.keys(base).some(k=>Array.isArray(base[k])&&!Array.isArray(incoming[k])))throw Error('Invalid planner data');
+  const normalized={};
+  for(const key of Object.keys(base))normalized[key]=incoming[key]??base[key];
+  normalized.goals={...base.goals,...normalized.goals};
+  return cloneData(normalized);
+}
+function legacyPlanner(){
+  try{const s=JSON.parse(localStorage.getItem(storageKey));return s?normalizePlanner(s):null}catch{return null}
+}
 let selected=actualToday,month=dateObj(selected.slice(0,7)+'-01'),financeMonth=selected.slice(0,7),tab='home',tripId=null,financeFilter='all',calendarOpenDate=null;
 const day=(key=selected)=>state.days[key]||(state.days[key]={water:0,steps:0});
 const uid=()=>globalThis.crypto?.randomUUID?.()||Date.now()+'-'+Math.random().toString(36).slice(2);
 let timer;function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');clearTimeout(timer);timer=setTimeout(()=>$('toast').classList.remove('show'),2300)}
-function save(){try{localStorage.setItem(storageKey,JSON.stringify(state));storageOk=true}catch{storageOk=false;toast('Storage unavailable. Export a backup in Settings.')} }
+function save(){
+  if(cloudSave){cloudSave(cloneData(state));return}
+  toast('Sign in before changing planner data.');
+}
 function update(){save();render()}
 function btn(label,act,ico='plus',cls='primary'){return '<button class="'+cls+'" data-act="'+esc(act)+'">'+(ico?icon(ico):'')+esc(label)+'</button>'}
 function iconBtn(act,label,ico){return '<button class="icon-btn" data-act="'+esc(act)+'" aria-label="'+esc(label)+'" title="'+esc(label)+'">'+icon(ico)+'</button>'}
@@ -151,9 +167,20 @@ $('modalForm').onsubmit=e=>{e.preventDefault();let values=Object.fromEntries(new
 $('closeModal').onclick=$('cancelModal').onclick=()=>$('dialog').close();
 function tripFields(kind,t){let a=[title(kind==='Packing'?'Item':kind==='Flight'?'Flight / airline':kind==='Hotel'?'Hotel / accommodation':kind==='Expense'?'Expense':'Activity')];if(kind!=='Packing')a.push(field('date','Date','date',{value:t.start}));if(['Flight','Hotel','Itinerary'].includes(kind))a.push(field('time','Time','time',{optional:true}));if(kind==='Expense')a.push(amt());a.push(notes(kind==='Flight'?'Flight number, departure, arrival & confirmation':kind==='Hotel'?'Address, check-in, check-out & confirmation':'Notes'));return a}
 function editRecord(collection,id,kind){const r=id?state[collection].find(x=>x.id===id):null;if(id&&!r)return;let trip=state.trips.find(x=>x.id===(r?.trip||tripId)),type=r?.kind||kind;let fields=collection==='tripItems'?tripFields(type,trip):schema[collection]();if(r)fields=fields.map(f=>({...f,value:r[f.name]??f.value}));if(!r&&collection==='transactions')fields=fields.map(f=>f.name==='date'&&tab==='finance'?{...f,value:financeMonth+'-01'}:f);openModal((r?'Edit ':'Add ')+(collection==='tripItems'?type.toLowerCase():collection==='events'&&r?.type==='Reminder'?'reminder':names[collection]),fields,v=>{if(!v.title?.trim()){toast('Please enter a name.');return false}if(collection==='trips'&&v.end<v.start){toast('Return date must be on or after departure.');return false}for(let f of fields)if(f.type==='number')v[f.name]=Number(v[f.name]);if(r)Object.assign(r,v);else{let item={id:uid(),...v};if(collection==='tripItems')Object.assign(item,{trip:trip.id,kind:type});state[collection].push(item);if(collection==='trips'){tab='travel';tripId=item.id}}})}
-function settings(){openModal('Planner settings',[field('name','Your name','text',{value:state.name,optional:true})],v=>{state.name=v.name},'<div class="status-note">Your entries are saved in this browser only. Export a backup for safekeeping or use it to transfer your planner to another device.</div><div class="settings-tools">'+btn('Export backup','export','','secondary')+btn('Import backup','import','','secondary')+'</div>')}
+function settings(){if(typeof window.openPlannerAccount==='function')window.openPlannerAccount()}
 function exportBackup(){let b=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='daily-planner-2027-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);toast('Backup exported')}
-$('importFile').onchange=async e=>{let file=e.target.files[0];if(!file)return;try{let incoming=JSON.parse(await file.text()),base=defaults();if(incoming.version!==1||!incoming.days||!incoming.goals||Object.keys(base).some(k=>Array.isArray(base[k])&&!Array.isArray(incoming[k])))throw Error('Invalid backup');if(!confirm('Replace your current planner with the imported backup?'))return;state={...base,...incoming,goals:{...base.goals,...incoming.goals}};if($('dialog').open)$('dialog').close();update();toast('Backup restored')}catch{toast('This is not a valid planner backup.')}finally{e.target.value=''}};
+$('importFile').onchange=async e=>{
+  const file=e.target.files[0],owner=cloudSave;
+  if(!file||!owner)return;
+  try{
+    const incoming=normalizePlanner(JSON.parse(await file.text()));
+    if(owner!==cloudSave)return;
+    if(!confirm('Replace the planner stored in your signed-in cloud account with this backup?'))return;
+    state=incoming;
+    if($('dialog').open)$('dialog').close();
+    update();toast('Backup imported; syncing to cloud.');
+  }catch{toast('This is not a valid planner backup.')}finally{e.target.value=''}
+};
 function chooseDate(){openModal('Choose a date',[dateField()],v=>{selected=v.date;month=dateObj(selected.slice(0,7)+'-01');financeMonth=selected.slice(0,7)})}
 function adjustSteps(add){openModal(add?'Log steps':'Edit steps',[field('steps',add?'Steps to add':'Total daily steps','number',{min:add?1:0,max:1000000,value:add?'':day().steps})],v=>{day().steps=add?day().steps+Number(v.steps):Number(v.steps)})}
 function doAction(raw){let [act,a,b,c]=raw.split(':');if(act==='add-reminder'||act==='add-plan'){openNewPlan(act==='add-reminder');return}if(act==='check-daily'){const d=day();d[a]??={};d[a][b]=!d[a][b];update();return}if(act==='mark-day'){day()[a]=!day()[a];update();return}if(act==='quick-delete'){let t=state.tasks.find(t=>t.id===a);if(t?.repeat&&t.repeat!=='None'&&!confirm('Delete this repeating task and all its occurrences?'))return;state.tasks=state.tasks.filter(t=>t.id!==a);update();return}if(['prev-day','next-day','prev-week','next-week'].includes(act)){selected=shiftDate(selected,(act.startsWith('prev')?-1:1)*(act.endsWith('week')?7:1));month=dateObj(selected.slice(0,7)+'-01');render();return}if(act==='nav'){if(a==='calendar'&&tab!=='calendar')calendarOpenDate=null;tab=a;tripId=null;render();window.scrollTo({top:0,behavior:'instant'});return}if(act==='add'){editRecord(a);return}if(act==='edit'){editRecord(a,b);return}if(act==='delete'){let item=state[a].find(x=>x.id===b);if(!item||!confirm('Delete "'+(item.title||'this entry')+'"?'))return;state[a]=state[a].filter(x=>x.id!==b);if(a==='trips'){state.tripItems=state.tripItems.filter(x=>x.trip!==b);tripId=null}update();return}if(act==='toggle'){let r=state[a].find(x=>x.id===b);if(!r)return;if(a==='tasks'&&r.date!==selected){r.completions=r.completions||{};r.completions[selected]=!r.completions[selected]}else{r[c]=!r[c];if(a==='prayers'&&c==='answered')r.answeredDate=r.answered?selected:''}update();return}if(act==='calendar-day'){calendarOpenDate=calendarOpenDate===a?null:a;selected=a;financeMonth=a.slice(0,7);render();document.querySelector('[data-act="calendar-day:'+a+'"]')?.focus({preventScroll:true});return}if(act==='date'){selected=a;month=dateObj(a.slice(0,7)+'-01');financeMonth=a.slice(0,7);render();return}if(act==='prev-month'||act==='next-month'){calendarOpenDate=null;month.setMonth(month.getMonth()+(act==='prev-month'?-1:1));render();return}if(act==='today'){selected=actualToday;month=dateObj(selected.slice(0,7)+'-01');financeMonth=selected.slice(0,7);render();return}if(act==='choose-date'){chooseDate();return}if(act==='water'){day().water=day().water===Number(a)?Number(a)-1:Number(a);update();return}if(act==='water-plus'||act==='water-minus'){day().water=Math.max(0,day().water+(act==='water-plus'?1:-1));update();return}if(act==='steps-add'||act==='steps-edit'){adjustSteps(act==='steps-add');return}if(act==='goals'){openModal('Wellness goals',[field('water','Daily glasses of water','number',{min:1,max:20,value:state.goals.water}),field('steps','Daily steps','number',{min:1,max:100000,value:state.goals.steps}),field('workouts','Weekly workouts','number',{min:1,max:21,value:state.goals.workouts})],v=>{for(let k in v)state.goals[k]=Number(v[k])});return}if(act==='saving-goal'){openModal('2027 savings goal',[field('amount','Annual target ($)','number',{min:0,step:'0.01',value:state.goals.savings})],v=>state.goals.savings=Number(v.amount));return}if(act==='budget'){let row=state.budgets.find(x=>x.month===financeMonth);openModal('Monthly budget',[field('amount','Planned expenses ($)','number',{min:0,step:'0.01',value:row?.amount??0})],v=>{if(row)row.amount=Number(v.amount);else state.budgets.push({month:financeMonth,amount:Number(v.amount)})});return}if(act==='grocery-budget'){let m=selected.slice(0,7),r=state.budgets.find(x=>x.month===m);openModal('Monthly grocery budget',[field('amount','Grocery budget ($)','number',{min:0,step:'0.01',value:r?.groceries??0})],v=>{if(r)r.groceries=Number(v.amount);else state.budgets.push({month:m,amount:0,groceries:Number(v.amount)})});return}if(act==='finfilter'){financeFilter=a;render();return}if(act==='trip'){tab='travel';tripId=a;render();window.scrollTo(0,0);return}if(act==='trip-back'){tripId=null;render();return}if(act==='addtrip'){editRecord('tripItems',null,a);return}if(act==='export'){exportBackup();return}if(act==='import'){$('importFile').click();return}}
@@ -161,4 +188,27 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
 document.addEventListener('submit',e=>{let f=e.target;if(!f.dataset.form)return;e.preventDefault();let v=Object.fromEntries(new FormData(f));if(f.dataset.form==='task'){openQuickTask(v.title?.trim()||'')}else if(f.dataset.form==='steps'){let d=day();d.steps=Number(v.steps);if(v.goal){d.stepGoal=Number(v.goal);state.goals.steps=Number(v.goal)}update();toast('Saved')}else if(f.dataset.form==='workout'){state.weeks??={};let k=weekRange(selected)[0];state.weeks[k]={count:Number(v.count),goal:Number(v.goal)||0};if(v.goal)state.goals.workouts=Number(v.goal);update();toast('Saved')}});
 document.addEventListener('input',e=>{if(e.target.id==='dailyNotes'){day().note=e.target.value;save()}});
 $('settings').onclick=$('mobileSettings').onclick=settings;
-render();
+
+window.plannerBridge={
+  defaults:()=>cloneData(defaults()),
+  normalize:normalizePlanner,
+  snapshot:()=>cloneData(state),
+  legacy:legacyPlanner,
+  connect(fn){cloudSave=fn},
+  disconnect(){cloudSave=null;state=defaults();$('content').textContent='';if($('dialog').open)$('dialog').close();selected=actualToday;month=dateObj(selected.slice(0,7)+'-01');financeMonth=selected.slice(0,7);tab='home';tripId=null;calendarOpenDate=null},
+  replace(next,rerender=true){state=normalizePlanner(next);if(rerender)render()},
+  setUsername(name){if(!cloudSave)return;state.name=name;update()},
+  importPrevious(){const s=legacyPlanner();if(!s||!cloudSave)return false;const name=state.name;state={...s,name};update();return true},
+  exportBackup,
+  importBackup:()=>$('importFile').click(),
+  toast
+};
+
+// If the module cannot load (for example, a stale mobile cache), keep a useful
+// login/setup message on the screen instead of leaving just a wallpaper.
+setTimeout(()=>{
+  const message=$('authMessage'),form=$('authForm');
+  if(message&&form&&form.hidden&&message.textContent==='Connecting securely…'&&$('authTitle')?.textContent==='Welcome back'){
+    message.textContent='Account code has not loaded. Check your connection and make sure cloud.js and firebase-config.js were uploaded.';
+  }
+},15000);

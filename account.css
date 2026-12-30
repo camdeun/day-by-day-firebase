@@ -1,0 +1,29 @@
+/* Firebase account screens; separate from the existing planner theme. */
+[hidden]{display:none!important}
+.auth-main{max-width:540px;width:100%;margin:clamp(25px,7vh,90px) auto;padding:12px 20px 36px}
+.auth-card{background:#fff;border:2px solid #e7a6c5;padding:clamp(23px,5vw,42px);box-shadow:0 12px 35px #9c476f25;min-width:0}
+.auth-brand{font:400 clamp(46px,8vw,70px)/1.15 "Great Vibes",PlannerScript,cursive;color:#d50069;text-align:center;margin:4px 0 18px}
+.auth-card h1{font:600 26px/1.25 var(--sans);color:var(--hot-dark);margin:0 0 10px;text-align:center}
+.auth-card>p{font-size:15px;color:#65535e;text-align:center;margin:0 0 24px}
+.auth-card form,.account-section{display:grid;gap:13px}
+.auth-card .field,.account-dialog .field{display:grid;gap:7px;font-size:14px;margin:0}
+.auth-card .field input,.account-dialog .field input{width:100%;font-size:16px;min-height:46px;border:1px solid var(--border)}
+.auth-submit{width:100%;min-height:48px;margin:1px 0 0}
+.auth-link{justify-self:center;text-align:center;min-height:36px;color:var(--hot-dark)}
+.reveal-password{display:flex;align-items:center;gap:8px;font-size:14px;color:#62515c;cursor:pointer}
+.reveal-password input{width:18px;height:18px;accent-color:var(--hot)}
+.auth-message,.account-feedback{font-size:14px;line-height:1.5;margin:0 0 14px;color:#5f4050;white-space:pre-wrap}
+.auth-message:empty,.account-feedback:empty{display:none}
+.auth-message.error,.account-feedback.error{color:#9d174d;background:#fff0f6;border-left:3px solid #d50069;padding:9px 12px}
+.auth-retry{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.account-header-tools{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.cloud-status{font-size:12px;line-height:1.2;white-space:normal;text-align:right;max-width:132px}
+.account-dialog{box-sizing:border-box;width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 32px);overflow:auto;margin:auto;padding:22px}
+.account-dialog h3{font-size:17px;color:var(--hot-dark);margin:0}
+.account-email{color:#68545f;font-size:14px;overflow-wrap:anywhere;margin:0 0 12px}
+.account-section{border-top:1px solid #ead5df;padding:17px 0}
+.account-section .primary{justify-self:start}
+.account-actions{display:flex;gap:8px;flex-wrap:wrap}
+#accountSyncStatus{font-size:14px;color:#6f5563;margin:0}
+.sign-out{width:100%}
+@media(max-width:620px){.auth-main{margin:20px auto;padding:12px 14px 32px}.auth-card{padding:25px 20px}.account-dialog{padding:16px;max-height:calc(100dvh - 24px)}.cloud-status{font-size:11px;max-width:83px}.account-header-tools{gap:6px}.header-band strong{min-width:0;overflow-wrap:anywhere;font-size:clamp(19px,5vw,25px)}body:has(#plannerShell[hidden]){padding-bottom:0}}

@@ -1,0 +1,28 @@
+/* Shared controls are small and do not affect planner layouts. */
+.theme-picker { margin: 0 0 19px; }
+.theme-picker-title {
+  display: block; font-size: 13px; font-weight: 600; color: var(--muted);
+  margin: 0 0 8px; text-align: left;
+}
+.theme-options {
+  display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 7px;
+}
+.theme-choice {
+  min-height: 46px; padding: 9px 8px;
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+  border: 1px solid var(--border); color: var(--espresso); background: var(--paper);
+  font-size: 14px; font-weight: 600; text-align: center; line-height: 1.25;
+}
+.theme-choice[aria-pressed="true"] {
+  border-color: var(--hot); background: var(--wash); color: var(--hot-dark);
+  box-shadow: inset 0 0 0 1px var(--hot);
+}
+.theme-choice:hover { background: var(--wash); }
+.theme-swatch {
+  width: 16px; height: 16px; flex-shrink: 0; border-radius: 50%;
+  border: 1px solid #18263d26;
+}
+.theme-swatch.pink { background: linear-gradient(135deg,#e50073 50%,#f9d3e3 50%); }
+.theme-swatch.energy { background: linear-gradient(135deg,#101d36 50%,#ff9c24 50%); }
+.theme-settings .theme-picker { margin: 0; }
+.theme-settings .notification-help { margin: 0; }

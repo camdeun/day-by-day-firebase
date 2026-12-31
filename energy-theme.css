@@ -1,0 +1,378 @@
+/* Day by Day — Energy theme.
+   Load this stylesheet AFTER public-account.css. No planner logic is changed. */
+:root {
+  --navy: #101d36;
+  --navy-deep: #0a1428;
+  --navy-mid: #203657;
+  --orange: #d64b08;
+  --orange-bright: #ff9c24;
+  --gold-light: #ffcd66;
+  --hot: #bd420a;
+  --hot-dark: #a13708;
+  --pink-line: #d7a557;
+  --bg: #111e35;
+  --paper: #fffefb;
+  --wash: #fff1db;
+  --blush: #ffe0a9;
+  --rose: #c64c0c;
+  --rose-dark: #a13708;
+  --espresso: #18263d;
+  --muted: #53647b;
+  --border: #c9d4df;
+  --gold: #c98418;
+  background: var(--bg);
+}
+body {
+  background: var(--navy-deep) url("energy-wallpaper.webp") center center / cover fixed no-repeat;
+  color: var(--espresso);
+  accent-color: var(--hot);
+}
+.site-header { background: var(--navy); box-shadow: 0 2px 12px #050b19a0; }
+.header-band {
+  background: linear-gradient(110deg, #aa3005, #d64b08 55%, #ff951f 100%);
+  color: #fff;
+}
+.header-band strong, .cloud-status { text-shadow: 0 1px 2px #632203aa; }
+.site-header nav { background: var(--navy); border-color: #405a7d; }
+.site-header nav button { background: var(--navy); color: #e2ebf8; }
+.site-header nav button.active {
+  background: var(--navy-mid);
+  color: var(--gold-light);
+  border-bottom-color: var(--orange-bright);
+}
+.site-header nav button:hover { background: #2b4266; color: #fff; }
+.header-settings { border-color: #ffebc5a0; color: #fff; }
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline-color: #c56a0b; }
+
+/* Opaque cards and the original double-bordered welcome banner. */
+.welcome-banner {
+  background: #122641;
+  border-color: #ff9b25;
+  box-shadow: 0 5px 30px #0006;
+}
+.welcome-inner {
+  border-color: #f7a749;
+  background:
+    radial-gradient(ellipse at 0% 0%, #31415b 0%, transparent 40%),
+    radial-gradient(ellipse at 100% 100%, #4a351d 0%, transparent 38%),
+    #142541;
+  overflow: hidden;
+}
+.welcome-inner::before,.welcome-inner::after {
+  content: '✦';
+  color: #ffc765;
+  font-size: clamp(30px,4vw,52px);
+  position: absolute;
+  line-height: 1;
+  pointer-events: none;
+  opacity: .9;
+}
+.welcome-inner::before { top: 16px; left: 20px; }
+.welcome-inner::after { bottom: 16px; right: 20px; }
+.welcome-inner h1 {
+  color: #ffad38;
+  text-shadow: 0 3px 0 #663509, 0 0 30px #ffb12f38;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.welcome-label { color: #f2f5fb; }
+.welcome-bottom, .welcome-bottom p { color: #e9eef6; }
+.welcome-bottom strong { color: var(--gold-light); }
+.date-banner, .pink-card, .page-head, .planner-heading, .wellness-banner,
+.week-section-heading, .finance-month, #content > .status-note,
+.selected-day, .grid > .card:nth-child(n), .metrics .metric:nth-child(n),
+.auth-card, dialog {
+  background: var(--paper);
+  border-color: #cdd8e4;
+}
+.date-banner, .planner-heading, .wellness-banner, .week-section-heading, .page-head {
+  box-shadow: inset 0 3px #d88b2d;
+}
+.date-banner p, .mini-heading > span, .card .sub, .status-note,
+.pink-card .empty, .selected-day .empty, .empty, .row-desc, .row-meta,
+.task-row .row-body small, .reminders-card .row-meta, .calendar-schedule .row-meta,
+.task-row .row-body small.scheduled-time, .supp-count, .goal-status,
+.streak-grid small, .wellness-form label, .book-title p, .book-progress p {
+  color: var(--muted);
+}
+.pink-card h1,.planner-heading h1,.wellness-banner h1,.page-head h1,
+.mini-heading h2,.card h2,.card h2 svg,.modal-header h2 { color: var(--hot-dark); }
+.intake-section .mini-heading h2 { color: var(--navy); }
+.primary { background: var(--hot); border-color: var(--hot); color: white; }
+.primary:hover { background: #963003; }
+.secondary,.icon-btn,.mark-button,.section-tabs button {
+  background: #edf3f9; color: #203e63; border-color: #bbcbdc;
+}
+.icon-btn:hover,.secondary:hover,.section-tabs button:hover { background: #dbe7f3; }
+.task-form input,.task-form select,.wellness-form input,.field input,
+.field textarea,.field select,.finance-month input {
+  color: var(--espresso); border-color: #b9cadd; background-color: #f7faff;
+}
+.field select {
+  background-image: linear-gradient(45deg,transparent 50%,#365b82 50%),linear-gradient(135deg,#365b82 50%,transparent 50%);
+}
+.task-form input::placeholder, .field input::placeholder, .notes-area textarea::placeholder,
+.wellness-form input::placeholder { color: #64748b; }
+.row,.task-row,.reminders-card .row,.calendar-schedule .row,.meal-section,
+.calendar-schedule,.calendar-intake,.more-wellness,.selected-header {
+  border-color: #d6dfe7;
+}
+.check-row { border-color: #c9d8e6; background: #f3f7fc; }
+.check-row:hover { background: #e7eff8; }
+.circle-check,.check { border-color: #6885a4; }
+.circle-check.done,.check.done { background: var(--hot); border-color: var(--hot); }
+.completed .row-title { color: #627080; }
+.delete-task,.text-btn,.row .actions button,.between b,.more-wellness summary { color: var(--hot-dark); }
+.bottle { color: #416e9c; }
+.bottle.filled { color: var(--hot); }
+.bottle:hover .bottle-body { box-shadow: 0 0 0 4px #ffd89a; }
+.habit-box,.habit-box:nth-child(2),.cup { background: #eaf1f8; border-color: #c5d5e6; color: #355b86; }
+.cup.filled { background: #ffe4b5; color: #a13708; }
+.progress { background: #dbe5ef; }
+.progress i,.progress.gold i { background: var(--hot); }
+.streak-grid > div { background: #eef4fa; border-color: #c9d8e6; }
+.streak-grid strong { color: var(--hot-dark); }
+.metrics .metric:nth-child(n) .metric-icon { background: #ffe4b5; color: #a13708; }
+.metrics .metric:nth-child(n) .metric-label,.metrics .metric:nth-child(n) small { color: var(--muted); }
+.section-tabs button.active { background: #ffdfaa; color: #893006; border-color: #d79a47; }
+.trip-card { background: #edf4fc; border-color: #bed0e4; }
+.trip-card small { color: #4c6580; }
+.badge,.complete-label { background: #ffe4b5; color: #783305; }
+.date-navigation { background: var(--paper); }
+.calendar-legend,.pink-calendar .weekday { color: #2f435e; }
+.cal-empty { background: #edf1f5; border-color: #d9e0e8; }
+.cal-day.tint-0 { background: #fff2d7; }
+.cal-day.tint-1 { background: #ffe1a9; }
+.cal-day.tint-2 { background: #ffc879; }
+.cal-day.tint-3 { background: #ffda91; }
+.cal-day.tint-4 { background: #e9f0f9; }
+.cal-day.selected { background: #ffbf65; border-color: #a13708; box-shadow: inset 0 0 0 1px #a13708; }
+.cal-day.today:not(.selected) { border-color: #9a4812; }
+.cal-day.has::after { background: #1c4c81; }
+.selected-day { border-color: #a8bbd0; }
+.mark-button[aria-pressed=true] { background: #ffedc8; }
+/* Keep the four calendar categories recognizable and distinct. */
+:root { --calendar-period: #bd3062; --calendar-work: #b7530a; --calendar-workout: #287b4f; --calendar-travel: #3567b0; }
+.pink-calendar .cal-day.single-tag.tag-period { background: #f9d4df; }
+.pink-calendar .cal-day.single-tag.tag-work { background: #ffdbaf; }
+.pink-calendar .cal-day.single-tag.tag-workout { background: #d8eddf; }
+.pink-calendar .cal-day.single-tag.tag-travel { background: #dce8fc; }
+.pink-calendar .cal-day.multi-tag { background: #fff1d4; }
+.calendar-mark-actions .mark-button:has(.period-mark)[aria-pressed="true"] { background: #f9d4df; border-color: var(--calendar-period); }
+.calendar-mark-actions .mark-button:has(.work-mark)[aria-pressed="true"] { background: #ffdbaf; border-color: var(--calendar-work); }
+.calendar-mark-actions .mark-button:has(.workout-mark)[aria-pressed="true"] { background: #d8eddf; border-color: var(--calendar-workout); }
+.calendar-mark-actions .mark-button:has(.travel-mark)[aria-pressed="true"] { background: #dce8fc; border-color: var(--calendar-travel); }
+
+/* Notebook layout and weekly bookmarks are unchanged. */
+.book-tabs button { background: #dce7f5; border-color: #8299b5; color: #203d62; }
+.book-tabs button:nth-child(even) { background: #ffdfaa; }
+.book-tabs button.chosen { background: var(--hot); color: #fff; border-color: var(--hot); }
+.book { border-color: #244568; background: #fffdf5; box-shadow: 0 5px 22px #050b1988; }
+.book-paper { background: #fffdf5; }
+.book-left { background: linear-gradient(90deg,#fffdf5 91%,#e6ebf0); }
+.book-right { background: linear-gradient(90deg,#e6ebf0,#fffdf5 10%); }
+.book-title,.book-line,.book-progress { border-color: #c8d4df; }
+.book-title h2 { color: #28496e; }
+.book-paper .mini-heading h2,.book-paper h3,.book-line button { color: var(--hot-dark); }
+.book-line time { color: #4c6788; }
+.book-binding { background: linear-gradient(90deg,#e6ebf0,#a4b6ca 48%,#acbed0 52%,#e6ebf0); }
+.book-binding i {
+  border-color: #304b66; border-top-color: #8fa7bf; border-left-color: #5e7f9e;
+  border-bottom-color: #243c55; box-shadow: 0 3px 3px #18283e45;
+  background: linear-gradient(transparent 40%,#dae5f0 48%,#dae5f0 72%,transparent 80%);
+}
+.notes-area textarea { background: repeating-linear-gradient(to bottom,transparent 0 36px,#c9d5e1 36px 37px); color: var(--espresso); }
+.week-section-heading .icon-btn { background: #edf3f9; }
+.footer-settings, footer, footer .privacy-link { color: #ffd38a; text-shadow: 0 1px 3px #000; }
+#toast { background: #182f51; color: #fff; }
+dialog::backdrop { background: #050c20a0; }
+
+/* Auth, account settings, privacy links and push preferences. */
+.auth-card { border: 2px solid #d88b2d; box-shadow: 0 12px 36px #0008; }
+.auth-brand { color: var(--hot-dark); }
+.auth-card > p,.reveal-password,.auth-message,.account-feedback,.account-email,
+#accountSyncStatus,.notification-preferences label,.notification-help,#deleteAccountDialog p { color: #455b74; }
+.auth-link,.auth-privacy,.privacy-link { color: var(--hot-dark); }
+.account-section { border-color: #cbd6e2; }
+.auth-message.error,.account-feedback.error { color: #9a2323; background: #fff0ed; border-left-color: #b33527; }
+.notification-preferences input[type="checkbox"] { accent-color: var(--hot); }
+.danger-section { border-color: #e8bdb4; }
+.danger-section h3,.danger-button { color: #a62a23; }
+.danger-button { border-color: #a62a23; }
+.danger-button:hover { background: #ffe5e0; }
+/* Three-second celebrations retain their existing timing and content. */
+.home-celebration { background: rgba(9,20,42,.48); }
+.celebration-card {
+  background: #152944; color: #fff; outline-color: #e2a849;
+  border-color: #ff9b25; box-shadow: 0 20px 65px #060c1b88;
+}
+.celebration-card h2 { color: #ffb347; }
+.celebration-card p { color: #eef3fa; }
+.celebration-icon { background: #bd420a; border-color: #ffac3e; }
+.celebration-heart { font-size: 0; color: #ffb347; }
+.celebration-heart::before { content: '✦'; font-size: clamp(24px,6vw,38px); }
+@media(max-width:620px) {
+  /* Mobile fixed wallpaper is unreliable in some browsers; use scroll instead. */
+  body { background-attachment: scroll; background-position: center top; }
+  .site-header nav { border-top-color: #3f587a; box-shadow: 0 -2px 12px #050b1970; }
+  .site-header nav button.active { border-top-color: var(--orange-bright); border-bottom: 0; }
+  .book-paper { background: #fffdf5; }
+  .book-binding { background: linear-gradient(#e6ebf0,#a4b6ca 48%,#acbed0 52%,#e6ebf0); }
+  .welcome-inner::before { top: 10px; left: 11px; }
+  .welcome-inner::after { bottom: 10px; right: 11px; }
+  .welcome-inner h1 { overflow-wrap: anywhere; }
+}
+
+/* Decorative energy orbs belong to the banner itself, not transparent wallpaper. */
+.welcome-inner::before,.welcome-inner::after {
+  content: '★';
+  display: grid;
+  place-items: center;
+  width: clamp(34px,5vw,65px);
+  aspect-ratio: 1;
+  font-size: clamp(17px,2.4vw,30px);
+  border-radius: 50%;
+  border: 1px solid #ffd579;
+  color: #943207;
+  background: radial-gradient(circle at 27% 22%,#fff3b4 0%,#ffd069 15%,#ff9e28 42%,#dd5909 78%,#b53e0a 100%);
+  box-shadow: 0 0 18px #ffa72d68, inset 0 0 8px #ffc34b;
+  opacity: 1;
+}
+@media(max-width:620px) {
+  body { background-size: auto 100svh; background-repeat: repeat-y; background-position: 70% top; }
+}
+
+/* Optional: load this stylesheet after the existing inline CSS in privacy.html. */
+body:has(> main > .back) > header {
+  background: #bd420a;
+  color: white;
+}
+body:has(> main > .back) > main {
+  color: var(--espresso);
+  background: var(--paper);
+  border-color: var(--border);
+}
+body:has(> main > .back) > main :is(h1,h2,a) { color: var(--hot-dark); }
+body:has(> main > .back) > main .date { color: var(--muted); }
+
+/* Goku and Vegeta fan-art: opaque banner, artwork at each edge.
+   Keep the existing welcome name, task count and messaging untouched. */
+.welcome-inner {
+  isolation: isolate;
+  background: #03051a;
+}
+.welcome-inner::before,.welcome-inner::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 34%;
+  height: 100%;
+  z-index: -1;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  aspect-ratio: auto;
+  opacity: 1;
+  pointer-events: none;
+  background-image: url("energy-characters.webp");
+  background-repeat: no-repeat;
+  background-size: auto 100%;
+}
+.welcome-inner::before {
+  left: 0;
+  right: auto;
+  background-position: left center;
+  mask-image: linear-gradient(to right, black 76%, transparent 100%);
+}
+.welcome-inner::after {
+  right: 0;
+  left: auto;
+  background-position: right center;
+  mask-image: linear-gradient(to left, black 76%, transparent 100%);
+}
+.welcome-inner h1.font-great-vibes {
+  font-size: clamp(54px, 10.25vw, 142px);
+  max-width: 60%;
+  overflow-wrap: anywhere;
+}
+.welcome-label { max-width: 60%; }
+.welcome-bottom { max-width: 50%; }
+.welcome-bottom p { text-wrap: balance; }
+@media(max-width:620px) {
+  .welcome-inner {
+    justify-content: flex-start;
+    padding: 24px 12px 145px;
+    min-height: 370px;
+  }
+  .welcome-inner::before,.welcome-inner::after {
+    top: auto;
+    bottom: 0;
+    width: 44%;
+    height: 140px;
+    background-size: auto 100%;
+  }
+  .welcome-inner h1.font-great-vibes {
+    font-size: clamp(65px, 17vw, 99px);
+    max-width: 100%;
+    margin-bottom: 18px;
+  }
+  .welcome-label,.welcome-bottom { max-width: 100%; }
+}
+@media(min-width:621px) {
+  .welcome-bottom { max-width: 42%; }
+}
+
+/* Dedicated DBZ sign-in background; the pink sign-in still uses hearts.webp.
+   Character art stays outside the opaque form on desktop and above it on phones. */
+body:has(#plannerShell[hidden]) {
+  background-color: #03051a;
+}
+#authMain {
+  position: relative;
+  isolation: isolate;
+}
+#authMain::before,#authMain::after {
+  content: "";
+  position: fixed;
+  bottom: 0;
+  width: min(38vw,560px);
+  height: min(78vh,760px);
+  background: url("energy-characters.webp") no-repeat;
+  background-size: auto 100%;
+  pointer-events: none;
+  z-index: -1;
+}
+#authMain::before {
+  left: 0;
+  background-position: left center;
+  mask-image: linear-gradient(to right,black 72%,transparent 100%);
+}
+#authMain::after {
+  right: 0;
+  background-position: right center;
+  mask-image: linear-gradient(to left,black 72%,transparent 100%);
+}
+#authMain .auth-card {
+  position: relative;
+  background: var(--paper);
+  z-index: 0;
+}
+@media(max-width:620px) {
+  #authMain { margin-top: 10px; padding-top: 145px; }
+  #authMain::before,#authMain::after {
+    position: absolute; top: 0; bottom: auto; width: 45%; height: 138px;
+  }
+  #authMain::before { left: 12px; }
+  #authMain::after { right: 12px; }
+}
+@media(min-width:621px) {
+  #authMain::before {
+    mask-image: linear-gradient(to right,black 72%,transparent 100%),linear-gradient(to bottom,transparent 0,black 13%);
+    mask-composite: intersect;
+  }
+  #authMain::after {
+    mask-image: linear-gradient(to left,black 72%,transparent 100%),linear-gradient(to bottom,transparent 0,black 13%);
+    mask-composite: intersect;
+  }
+}

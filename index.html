@@ -16,6 +16,9 @@
 <link rel="stylesheet" href="celebrations.css?v=1">
 <link rel="stylesheet" href="notifications.css?v=1">
 <link rel="stylesheet" href="public-account.css?v=1">
+<link id="energyTheme" rel="stylesheet" href="energy-theme.css?v=3" media="not all">
+<link rel="stylesheet" href="theme-picker.css?v=1">
+<script src="theme.js?v=1"></script>
 </head>
 <body>
 <header class="site-header account-gate" id="authHeader"><div class="header-band"><strong>Day by Day · 2027</strong></div></header>
@@ -24,6 +27,13 @@
     <div class="auth-brand">Day by Day</div>
     <h1 id="authTitle">Welcome back</h1>
     <p id="authSubtitle">Sign in to access your planner on every device.</p>
+    <div class="theme-picker">
+      <span class="theme-picker-title" id="loginThemeLabel">Choose your planner theme</span>
+      <div class="theme-options" role="group" aria-labelledby="loginThemeLabel">
+        <button class="theme-choice" type="button" data-theme-context="guest" data-theme-choice="pink" aria-pressed="true"><span class="theme-swatch pink" aria-hidden="true"></span>Day by Day</button>
+        <button class="theme-choice" type="button" data-theme-context="guest" data-theme-choice="energy" aria-pressed="false"><span class="theme-swatch energy" aria-hidden="true"></span>Dragon Ball Z</button>
+      </div>
+    </div>
     <div class="auth-message" id="authMessage" role="status" aria-live="polite">Connecting securely…</div>
     <form id="authForm" hidden>
       <label class="field" id="signupNameField" hidden>Username (welcome name)<input id="signupName" name="username" maxlength="60" autocomplete="nickname" placeholder="Alisia"></label>
@@ -72,6 +82,16 @@
   <div class="modal-header"><h2 id="accountHeading">Account settings</h2><button type="button" class="icon-btn" id="accountClose" aria-label="Close account settings">×</button></div>
   <p class="account-email" id="accountEmail"></p>
   <p class="email-verified" id="verifiedLabel">Email verified</p>
+  <section class="account-section theme-settings" aria-labelledby="accountThemeLabel">
+    <h3 id="accountThemeLabel">Planner theme</h3>
+    <div class="theme-picker">
+      <div class="theme-options" role="group" aria-labelledby="accountThemeLabel">
+        <button class="theme-choice" type="button" data-theme-context="account" data-theme-choice="pink" aria-pressed="true"><span class="theme-swatch pink" aria-hidden="true"></span>Day by Day</button>
+        <button class="theme-choice" type="button" data-theme-context="account" data-theme-choice="energy" aria-pressed="false"><span class="theme-swatch energy" aria-hidden="true"></span>Dragon Ball Z</button>
+      </div>
+    </div>
+    <p class="notification-help">Your choice is saved with your account. Your planner entries stay the same.</p>
+  </section>
   <form id="usernameForm" class="account-section">
     <h3>Username</h3>
     <label class="field">Welcome banner name<input maxlength="60" name="username" id="accountUsername" autocomplete="nickname" required></label>
@@ -140,7 +160,7 @@
   </form>
 </dialog>
 <div id="toast" role="status"></div><input type="file" id="importFile" accept="application/json" hidden>
-<script src="app.js?v=7"></script>
-<script type="module" src="cloud.js?v=5"></script>
+<script src="app.js?v=8"></script>
+<script type="module" src="cloud.js?v=6"></script>
 </body>
 </html>

@@ -17,7 +17,7 @@ const num=n=>(Number(n)||0).toLocaleString('en-US');
 const pct=(n,total)=>total?Math.max(0,Math.min(100,Math.round(n/total*100))):0;
 const sum=(a,k='amount')=>a.reduce((t,x)=>t+(Number(x[k])||0),0);
 const storageKey='daily-planner-2027-v1';
-const defaults=()=>({version:1,name:'Alisia',welcomeFont:'great-vibes',goals:{water:8,steps:0,workouts:0,savings:0},days:{},weeks:{},tasks:[],events:[],transactions:[],bills:[],subscriptions:[],investments:[],budgets:[],groceries:[],pantry:[],meals:[],workouts:[],food:[],prayers:[],gratitude:[],journal:[],trips:[],bucket:[],tripItems:[]});
+const defaults=()=>({version:1,name:'Alisia',welcomeFont:'great-vibes',theme:null,goals:{water:8,steps:0,workouts:0,savings:0},days:{},weeks:{},tasks:[],events:[],transactions:[],bills:[],subscriptions:[],investments:[],budgets:[],groceries:[],pantry:[],meals:[],workouts:[],food:[],prayers:[],gratitude:[],journal:[],trips:[],bucket:[],tripItems:[]});
 let state=defaults(),storageOk=true,cloudSave=null;
 const cloneData=s=>JSON.parse(JSON.stringify(s));
 function normalizePlanner(incoming){
@@ -27,6 +27,8 @@ function normalizePlanner(incoming){
   const normalized={};
   for(const key of Object.keys(base))normalized[key]=incoming[key]??base[key];
   normalized.goals={...base.goals,...normalized.goals};
+  // Missing theme on older accounts is migrated after sign-in.
+  normalized.theme=['pink','energy'].includes(incoming.theme)?incoming.theme:null;
   return cloneData(normalized);
 }
 function legacyPlanner(){
@@ -330,7 +332,9 @@ $('importFile').onchange=async e=>{
     const incoming=normalizePlanner(JSON.parse(await file.text()));
     if(owner!==cloudSave)return;
     if(!confirm('Replace the planner stored in your signed-in cloud account with this backup?'))return;
+    incoming.theme=incoming.theme||state.theme;
     state=incoming;
+    if(state.theme)window.plannerTheme?.applyAccount(state.theme);
     if($('dialog').open)$('dialog').close();
     update();toast('Backup imported; syncing to cloud.');
   }catch{toast('This is not a valid planner backup.')}finally{e.target.value=''}
@@ -350,9 +354,15 @@ window.plannerBridge={
   legacy:legacyPlanner,
   connect(fn){clearCelebrationSession();resetPlannerDate();cloudSave=fn},
   disconnect(){cloudSave=null;clearCelebrationSession();state=defaults();$('content').textContent='';if($('dialog').open)$('dialog').close();resetPlannerDate();tab='home';tripId=null},
-  replace(next,rerender=true){state=normalizePlanner(next);if(rerender)render()},
+  replace(next,rerender=true){state=normalizePlanner(next);if(state.theme)window.plannerTheme?.applyAccount(state.theme);if(rerender)render()},
   setUsername(name){if(!cloudSave)return;state.name=name;update()},
-  importPrevious(){const s=legacyPlanner();if(!s||!cloudSave)return false;const name=state.name;state={...s,name};update();return true},
+  setTheme(theme){
+    if(!cloudSave||!['pink','energy'].includes(theme))return false;
+    window.plannerTheme?.applyAccount(theme);
+    if(state.theme!==theme){state.theme=theme;save()}
+    return true;
+  },
+  importPrevious(){const s=legacyPlanner();if(!s||!cloudSave)return false;const name=state.name,theme=state.theme;state={...s,name,theme};update();return true},
   exportBackup,
   importBackup:()=>$('importFile').click(),
   toast

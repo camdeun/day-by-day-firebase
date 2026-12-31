@@ -227,6 +227,7 @@ async function loadAccount(user){
       const snapshot=await tx.get(ref);
       if(snapshot.exists())return validateDoc(snapshot.data());
       const data=bridge.defaults();
+      data.theme=window.plannerTheme?.peekGuestChoice()||'pink';
       data.name=(signupName||user.displayName||user.email?.split('@')[0]||'Alisia').slice(0,60);
       tx.set(ref,{data,revision:0,updatedAt:dbSDK.serverTimestamp()});
       return {data,revision:0};
@@ -238,6 +239,10 @@ async function loadAccount(user){
     bridge.replace(initial.data);
     s.lastView=bridge.snapshot();
     showGate(false);message();status(s,'ready');
+    // A choice made on this login screen takes priority once. Otherwise the
+    // saved account preference wins; older accounts start with Day by Day.
+    const guestTheme=window.plannerTheme?.consumeGuestChoice();
+    bridge.setTheme(guestTheme||initial.data.theme||'pink');
     notificationController?.attach(user.uid);
     s.unsubscribe=dbSDK.onSnapshot(ref,{includeMetadataChanges:true},snap=>{
       if(!isCurrent(s)||snap.metadata.fromCache||snap.metadata.hasPendingWrites)return;
